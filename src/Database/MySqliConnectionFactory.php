@@ -25,8 +25,8 @@ class MySqliConnectionFactory
                                 $this->password,
                                 $this->database);
         } catch (mysqli_sql_exception $e) {
-            error_log("Database connetion failed: " . $e->getMessage());
-            throw new Exception("Database error");
+            error_log("Database connection failed: " . $e->getMessage());
+            throw new Exception("Database connection failed: " . $e->getMessage());
         }
     }
 }

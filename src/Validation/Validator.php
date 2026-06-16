@@ -2,12 +2,12 @@
 
 namespace Milan\KpIntershipTask\Validation;
 
-class Validator
+class Validator implements ValidatorInterface
 {
-    protected array $data;
+    protected array $data = [];
     protected array $errors = [];
 
-    public function __construct(array $data)
+    public function setData(array $data): void
     {
         $this->data = $data;
     }

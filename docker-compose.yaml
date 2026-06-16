@@ -1,14 +1,12 @@
-version: '3.8'
-
 services:
   php:
-    image: php:8.5-fpm
-    container_name: app_php
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: php
     volumes:
       - .:/var/www/html
     working_dir: /var/www/html
-    command: >
-      sh -c "docker-php-ext-install mysqli && php-fpm"
     environment:
       - DB_HOST=db
     networks:
@@ -16,7 +14,7 @@ services:
 
   nginx:
     image: nginx:alpine
-    container_name: app_nginx
+    container_name: nginx
     ports:
       - "8081:80"
     volumes:
@@ -29,16 +27,17 @@ services:
 
   db:
     image: mysql:8.0
-    container_name: app_db
+    container_name: db
     ports:
       - "3310:3306"
     environment:
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: my_db
+      MYSQL_DATABASE: kp
       MYSQL_USER: test
       MYSQL_PASSWORD: test
     volumes:
       - db_data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
     networks:
       - app-network
 

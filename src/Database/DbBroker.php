@@ -5,7 +5,7 @@ namespace Milan\KpIntershipTask\Database;
 use mysqli;
 use mysqli_stmt;
 
-class DbBroker
+class DbBroker implements DatabaseInterface
 {
     private ?mysqli $connection = null;
 

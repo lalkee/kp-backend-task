@@ -31,10 +31,18 @@ class QueryBuilder
         return $this;
     }
 
-    public function where(string $column, string $value) : self
+    public function where(string $column, string $operator, mixed $value = null) : self
     {
-        $this->where[] = "$column = ?";
-        $this->bindValues[] = $value;
+        if ($value instanceof SqlExpression) {
+            $this->where[] = "$column $operator $value";
+        } elseif ($value !== null) {
+            $this->where[] = "$column $operator ?";
+            $this->bindValues[] = $value;
+        } else {
+            // Treat $operator as the value, and set default operator to '='
+            $this->where[] = "$column = ?";
+            $this->bindValues[] = $operator;
+        }
         return $this;
     }
 
@@ -42,12 +50,20 @@ class QueryBuilder
     {
         if($this->type === 'INSERT') {
             $columns = implode(', ', array_keys($this->insertData));
-            $placeholders = $this->insertData
-                    |> count(...)
-                    |> (fn($x) => array_fill(0, $x, '?'))
-                    |> (fn($x) => implode(', ', $x));
+            $values = [];
+            $bindValues = [];
+
+            foreach ($this->insertData as $value) {
+                if ($value instanceof SqlExpression) {
+                    $values[] = (string)$value;
+                } else {
+                    $values[] = '?';
+                    $bindValues[] = $value;
+                }
+            }
+            $placeholders = implode(', ', $values);
             $sql = "INSERT INTO {$this->table} ($columns) VALUES ($placeholders)";
-            return [$sql, array_values($this->insertData)];
+            return [$sql, $bindValues];
         }
 
         $columnsStr = implode(', ', $this->columns);

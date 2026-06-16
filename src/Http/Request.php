@@ -1,6 +1,6 @@
 <?php
 
-namespace Milan\KpIntershipTask;
+namespace Milan\KpIntershipTask\Http;
 
 class Request
 {
